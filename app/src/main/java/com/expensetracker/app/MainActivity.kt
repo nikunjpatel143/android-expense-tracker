@@ -33,9 +33,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -75,7 +72,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ExpenseScreen(viewModel: ExpenseViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    val monthKey by viewModel.selectedMonth.collectAsStateWithLifecycle()
     val month = YearMonth.parse(monthKey)
     val expenses = state.expenses.orEmpty()
     val visible = expensesForMonth(expenses, month)
@@ -119,11 +116,11 @@ private fun ExpenseScreen(viewModel: ExpenseViewModel) {
                         ) {
                             TextButton(
                                 enabled = month > YearMonth.of(1, 1),
-                                onClick = { monthKey = month.minusMonths(1).toString() },
+                                onClick = { viewModel.selectMonth(month.minusMonths(1)) },
                             ) { Text("Previous") }
                             TextButton(
                                 enabled = month < YearMonth.of(9999, 12),
-                                onClick = { monthKey = month.plusMonths(1).toString() },
+                                onClick = { viewModel.selectMonth(month.plusMonths(1)) },
                             ) { Text("Next") }
                         }
                     }

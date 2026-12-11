@@ -22,4 +22,4 @@ The debug APK is written to `app/build/outputs/apk/debug/`. The unit test report
 
 ## Enter expenses
 
-Tap **Add expense**, enter a positive CAD amount with up to two decimal places, and enter a date in `YYYY-MM-DD` format. Use **Previous** and **Next** to move between months. Each entry has **Edit** and **Delete** actions. Amounts are stored as integer cents and totals are computed from the selected calendar month.
+Tap **Add expense**, enter a positive CAD amount with up to two decimal places, and enter a date in `YYYY-MM-DD` format. Saving opens the month of the expense date and refreshes its total. Use **Previous** and **Next** to browse other months. Each entry has **Edit** and **Delete** actions. Amounts are stored as integer cents and totals are computed from the selected calendar month.

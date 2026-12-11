@@ -36,14 +36,19 @@ class MonthlyExpensesTest {
     fun movingAnExpenseAndDeletingOneChangesEachMonthTotal() {
         val original = expense("2025-01-31", 140)
         val deleted = expense("2025-01-20", 310)
+        val existing = expense("2025-02-12", 55)
         val january = YearMonth.of(2025, 1)
         val february = YearMonth.of(2025, 2)
 
         assertEquals(450L, monthlyTotalCents(listOf(original, deleted), january))
 
-        val updated = original.copy(epochDay = LocalDate.parse("2025-02-01").toEpochDay())
-        assertEquals(0L, monthlyTotalCents(listOf(updated), january))
-        assertEquals(140L, monthlyTotalCents(listOf(updated), february))
+        val updated = original.copy(
+            amountCents = 175,
+            epochDay = LocalDate.parse("2025-02-01").toEpochDay(),
+        )
+        val savedExpenses = listOf(updated, existing)
+        assertEquals(0L, monthlyTotalCents(savedExpenses, january))
+        assertEquals(230L, monthlyTotalCents(savedExpenses, february))
     }
 
     private fun expense(date: String, cents: Long) =

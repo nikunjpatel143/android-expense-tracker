@@ -2,6 +2,7 @@ package com.expensetracker.app
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import java.math.BigDecimal
@@ -29,13 +30,17 @@ internal data class ExpenseScreenState(
     val actionError: String? = null,
 )
 
-internal class ExpenseViewModel(application: Application) : AndroidViewModel(application) {
+internal class ExpenseViewModel(
+    application: Application,
+    private val savedState: SavedStateHandle,
+) : AndroidViewModel(application) {
     private val database = Room.databaseBuilder(
         application, ExpenseDatabase::class.java, "expenses.db",
     ).build()
     private val dao = database.expenses()
     private val mutableState = MutableStateFlow(ExpenseScreenState())
     val state = mutableState.asStateFlow()
+    val selectedMonth = savedState.getStateFlow("selectedMonth", YearMonth.now().toString())
 
     init {
         loadExpenses()
@@ -48,6 +53,10 @@ internal class ExpenseViewModel(application: Application) : AndroidViewModel(app
                 .catch { mutableState.value = mutableState.value.copy(loadError = true) }
                 .collect { mutableState.value = mutableState.value.copy(expenses = it) }
         }
+    }
+
+    fun selectMonth(month: YearMonth) {
+        savedState["selectedMonth"] = month.toString()
     }
 
     fun openEditor(month: YearMonth, expense: Expense? = null) {
@@ -106,6 +115,7 @@ internal class ExpenseViewModel(application: Application) : AndroidViewModel(app
         val expense = Expense(description, cents, date.toEpochDay(), draft.id)
         writeExpense("Couldn't save the expense. Try again.") {
             if (expense.id == 0L) dao.insert(expense) else dao.update(expense)
+            selectMonth(YearMonth.from(date))
         }
     }
 
